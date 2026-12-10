@@ -1,0 +1,36 @@
+@startuml DP_State_Transiciones
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Diagrama: Diagrama de estados - Transiciones del ContextoConversacion
+Requisitos: RF-014, RF-015, RF-016, RF-013, RF-05 (Jira SCRUM-35)
+Caso de uso: CU-N0-01 Agendar cita en línea
+Fuente: SRS_PROPUESTA_2.pdf v3.1 (secuencia START → WELCOME → GET_SUCURSAL →
+        GET_SPECIALTY → GET_DOCTOR → GET_DATE → GET_TIME → CONFIRM → HUMAN_HANDOFF)
+Versión: v1.0 · Fecha: 09/12/2026 · Grupo 4
+'/
+title Diagrama de Estados - Patrón State (RF-014)
+skinparam state {
+  BackgroundColor #FFF7E6
+  BorderColor #B7791F
+}
+[*] --> Bienvenida : mensaje inicial (RF-001)
+Bienvenida --> EsperandoAutenticacion : sin sesión activa\n/ envía enlace seguro (RF-05)
+Bienvenida --> Sucursal : sesión activa en Redis
+EsperandoAutenticacion --> Sucursal : acceso correcto en la web\n/ "Ya iniciaste sesión"
+EsperandoAutenticacion --> EsperandoAutenticacion : escribe sin terminar\n/ reenvía enlace
+Sucursal --> Especialidad : opción válida
+Especialidad --> Medico : opción válida
+Medico --> Fecha : opción válida
+Fecha --> Hora : opción válida
+Hora --> Confirmacion : opción válida
+Confirmacion --> [*] : cita confirmada (RF-008)
+Especialidad --> Sucursal : VOLVER (RF-016)
+Medico --> Especialidad : VOLVER
+Fecha --> Medico : VOLVER
+Hora --> Fecha : VOLVER
+state DerivacionHumano #FDECEC
+Sucursal --> DerivacionHumano : 5 intentos fallidos\no pide asesor (RF-013)
+Confirmacion --> DerivacionHumano : pide asesor
+DerivacionHumano --> [*] : atendido por recepción
+note "Sesión expirada (30 min, RF-015):\nel próximo mensaje vuelve a Bienvenida" as N1
+@enduml
