@@ -9,8 +9,8 @@ Documentación de los patrones de diseño aplicados en el Nivel 0 de **Solución
 
 | Patrón | Tipo | Caso de uso de Nivel 0 | Requisitos del SRS | Aplicación técnica | Jira | Carpeta |
 |---|---|---|---|---|---|---|
-| **State** | Comportamiento | CU-N0-01 Agendar cita en línea | RF-014, RF-015, RF-016, RF-013, RF-001 (+ RF-05 login por enlace) | `ContextoConversacion` delega cada mensaje en el estado actual (`EstadoBienvenida` … `EstadoConfirmacion`, `EstadoDerivacionHumano`), interfaz `EstadoConversacion`. | EPIC-02 · DIS-02 (por crear) | [AgendaMed_01_State](AgendaMed_01_State) |
-| **Bridge** | Estructural | CU-N0-01 Agendar cita en línea | RNF-08, RNF-03, R-02, RF-001, RF-008, RF-017, RF-018, RF-019 | `MensajeBot` (abstracción) tiene una referencia a `ICanalMensajeria` (implementación: `CanalWhatsApp`, `CanalTelegram`, `CanalSMS`). | EPIC-02 · DIS-01 (SCRUM-40 a 46) | [AgendaMed_02_Bridge](AgendaMed_02_Bridge) |
+| **State** | Comportamiento | CU-N0-01 Agendar cita en línea | RF-014, RF-015, RF-016, RF-013, RF-001 (+ RF-05 login por enlace) | `ContextoConversacion` delega cada mensaje en el estado actual (`EstadoBienvenida` … `EstadoConfirmacion`, `EstadoDerivacionHumano`), interfaz `EstadoConversacion`. | EPIC-02 · DIS-02 (por crear) | [AgendaMed_01_State](AgendaMed_State) |
+| **Bridge** | Estructural | CU-N0-01 Agendar cita en línea | RNF-08, RNF-03, R-02, RF-001, RF-008, RF-017, RF-018, RF-019 | `MensajeBot` (abstracción) tiene una referencia a `ICanalMensajeria` (implementación: `CanalWhatsApp`, `CanalTelegram`, `CanalSMS`). | EPIC-02 · DIS-01 (SCRUM-40 a 46) | [AgendaMed_02_Bridge](AgendaMed_Bridge) |
 
 ## Cadena de trazabilidad
 
