@@ -1,0 +1,94 @@
+@startuml DP_Bridge_Clases
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Diagrama: Diagrama de clases - Patrón Bridge (mensajes del bot vs. canales de mensajería)
+Requisitos: RNF-08 (independencia de plataforma de mensajería), RNF-03 (canal alterno SMS),
+            R-02 (bloqueo de la cuenta por la plataforma), RF-001 (menú de bienvenida),
+            RF-008 (resumen de la cita), RF-017 (recordatorio 24h), RF-018 (recordatorio 4h),
+            RF-019 (botones interactivos)
+Caso de uso: CU-N0-01 Agendar cita en línea
+Fuente: SRS_PROPUESTA_2.pdf - Solución 2, Bot de Mensajería v3.1
+Jira: EPIC-02 Diseño con patrones (SCRUM-39) - DIS-01 Bridge (SCRUM-40 a SCRUM-46)
+Proyecto: AgendaMed Renacer / RenaBot - Nivel 0
+Versión: v1.0
+Fecha: 09/12/2026
+Autores: Mario Rosas, Jonathan Ampuero y Victor Ariel Guano (Grupo 4)
+'/
+title Diagrama de Clases - Patrón Bridge (RNF-08 Independencia de plataforma)
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F7FBFF
+  BorderColor #2F5597
+}
+hide empty members
+
+package "mensaje  «Abstracción»" #EAF7EA {
+  abstract class MensajeBot <<Abstraction>> {
+    # canal : ICanalMensajeria
+    # telefono : String
+    + MensajeBot(canal : ICanalMensajeria, telefono : String)
+    + {abstract} enviar() : void
+    + cambiarCanal(nuevo : ICanalMensajeria) : void
+  }
+  class MenuBienvenida <<RF-001>> {
+    + enviar() : void
+  }
+  class ConfirmacionCita <<RF-008>> {
+    - cita : Cita
+    + enviar() : void
+  }
+  class Recordatorio24h <<RF-017>> {
+    - cita : Cita
+    + enviar() : void
+  }
+  class Recordatorio4h <<RF-018>> {
+    - cita : Cita
+    + enviar() : void
+  }
+  MensajeBot <|-- MenuBienvenida
+  MensajeBot <|-- ConfirmacionCita
+  MensajeBot <|-- Recordatorio24h
+  MensajeBot <|-- Recordatorio4h
+}
+
+package "canal  «Implementación»" #E8F0FB {
+  interface ICanalMensajeria <<Implementor>> {
+    + enviarTexto(telefono : String, texto : String) : void
+    + enviarBotones(telefono : String, texto : String, botones : List<Boton>) : void
+  }
+  class CanalWhatsApp <<Evolution API>> {
+    + enviarTexto(...) : void
+    + enviarBotones(...) : void
+  }
+  class CanalTelegram <<Bot API>> {
+    + enviarTexto(...) : void
+    + enviarBotones(...) : void
+  }
+  class CanalSMS <<fase futura>> {
+    + enviarTexto(...) : void
+    + enviarBotones(...) : void
+  }
+  ICanalMensajeria <|.. CanalWhatsApp
+  ICanalMensajeria <|.. CanalTelegram
+  ICanalMensajeria <|.. CanalSMS
+}
+
+MensajeBot o-right-> "1" ICanalMensajeria : puente
+
+class Boton {
+  - id : String  
+  - texto : String
+}
+ICanalMensajeria ..> Boton
+
+note bottom of CanalSMS
+  Canal alterno ante bloqueo o
+  Quality Rating ROJO (RNF-03, R-02).
+  Se agrega creando una sola clase.
+end note
+note top of MensajeBot
+  Los recordatorios con botones
+  CONFIRM / RESCHEDULE / CANCEL
+  (RF-019) son iguales en todos los canales.
+end note
+@enduml
