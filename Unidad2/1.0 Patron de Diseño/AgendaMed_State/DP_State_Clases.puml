@@ -1,0 +1,100 @@
+@startuml DP_State_Clases
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Diagrama: Diagrama de clases - Patrón State (máquina de estados conversacional)
+Requisitos: RF-014 (máquina de estados), RF-015 (sesión en Redis, TTL 30 min),
+            RF-016 (comandos VOLVER/MENÚ), RF-013 (derivación a humano),
+            RF-001 (inicio de conversación), RF-05 Jira (inicio de sesión por enlace web)
+Caso de uso: CU-N0-01 Agendar cita en línea (CU-021 en el SRS)
+Fuente: SRS_PROPUESTA_2.pdf - Solución 2, Bot de Mensajería v3.1
+Jira: EPIC-02 Diseño con patrones (SCRUM-39) - DIS-02 State
+Proyecto: AgendaMed Renacer / RenaBot - Nivel 0
+Versión: v1.0
+Fecha: 09/12/2026
+Autores: Mario Rosas, Jonathan Ampuero y Victor Ariel Guano (Grupo 4)
+'/
+title Diagrama de Clases - Patrón State (RF-014 Máquina de Estados Conversacional)
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F7FBFF
+  BorderColor #2F5597
+}
+hide empty members
+
+package "estado  «State»" #FFF7E6 {
+  class ContextoConversacion <<Context>> {
+    - telefono : String
+    - estado : EstadoConversacion
+    - datos : SesionRedis
+    - intentosFallidos : int
+    + {static} MAX_INTENTOS : int = 5
+    + {static} TTL_MINUTOS : int = 30
+    + procesar(mensaje : MensajeEntrante) : void
+    + cambiarEstado(nuevo : EstadoConversacion) : void
+    + volverAtras() : void
+    + registrarIntentoFallido() : void
+  }
+
+  interface EstadoConversacion <<State>> {
+    + manejar(ctx : ContextoConversacion, msg : MensajeEntrante) : void
+    + getCodigo() : String
+  }
+
+  class EstadoBienvenida <<WELCOME>>
+  class EstadoEsperandoAutenticacion <<AUTH_PENDING>>
+  class EstadoSucursal <<GET_SUCURSAL>>
+  class EstadoEspecialidad <<GET_SPECIALTY>>
+  class EstadoMedico <<GET_DOCTOR>>
+  class EstadoFecha <<GET_DATE>>
+  class EstadoHora <<GET_TIME>>
+  class EstadoConfirmacion <<CONFIRM>>
+  class EstadoDerivacionHumano <<HUMAN_HANDOFF>>
+
+  ContextoConversacion o--> "1" EstadoConversacion : estado actual
+  EstadoConversacion <|.. EstadoBienvenida
+  EstadoConversacion <|.. EstadoEsperandoAutenticacion
+  EstadoConversacion <|.. EstadoSucursal
+  EstadoConversacion <|.. EstadoEspecialidad
+  EstadoConversacion <|.. EstadoMedico
+  EstadoConversacion <|.. EstadoFecha
+  EstadoConversacion <|.. EstadoHora
+  EstadoConversacion <|.. EstadoConfirmacion
+  EstadoConversacion <|.. EstadoDerivacionHumano
+}
+
+package "soporte" #F2F2F2 {
+  class SesionRedis {
+    - clave : String = "session:{phone}"
+    - sucursal : String
+    - especialidad : String
+    - medico : String
+    - fecha : LocalDate
+    - hora : LocalTime
+    + guardar() : void
+    + extenderTTL() : void
+  }
+  class MensajeEntrante {
+    - telefono : String
+    - texto : String
+    - botonId : String
+  }
+  class ControlAgendamiento <<control>> {
+    + recibirMensaje(msg : MensajeEntrante) : void
+  }
+}
+
+ControlAgendamiento --> ContextoConversacion : obtiene por teléfono
+ContextoConversacion --> SesionRedis : datos parciales
+EstadoConversacion ..> MensajeEntrante
+
+note right of EstadoEsperandoAutenticacion
+  RF-05: el bot envía el enlace seguro
+  (token 10 min, un solo uso) y espera
+  a que el paciente inicie sesión o se
+  registre en la página web.
+end note
+note bottom of ContextoConversacion
+  Tras 5 intentos fallidos pasa a
+  EstadoDerivacionHumano (RF-014).
+end note
+@enduml
